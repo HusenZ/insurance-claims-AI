@@ -22,7 +22,7 @@ def build_graph():
     graph.add_node("damage_assessor", damage_assessor_node)
     graph.add_node("policy_checker", policy_checker_node)
     graph.add_node("supervisor", supervisor_node)
-    graph.add_node("decision", decision_node)
+    graph.add_node("final_decision", decision_node)
 
     graph.set_entry_point("intake")
     graph.add_edge("intake", "document_validator")
@@ -40,10 +40,10 @@ def build_graph():
     graph.add_conditional_edges(
         "supervisor",
         lambda s: "decision" if not s["needs_human_review"] else "await_human",
-        {"decision": "decision", "await_human": "decision"},
+        {"decision": "final_decision", "await_human": "final_decision"},
     )
 
-    graph.add_edge("decision", END)
+    graph.add_edge("final_decision", END)
 
     return graph.compile()
 

@@ -1,3 +1,28 @@
+# Secrets
 .env
+
+# Python
 __pycache__/
+*.py[cod]
 .venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build / coverage output
+build/
+dist/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node (if a frontend is added)
+node_modules/
+
+# Local data / OS
+*.db
+*.sqlite3
+.DS_Store

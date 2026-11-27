@@ -77,7 +77,7 @@ cp .env.example .env
 
 Set this value in `.env`:
 ```text
-OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxx
+OPENAI_API_KEY=YOUR_OPENAI_API_KEY_HERE
 ```
 
 Step 5 — Run
@@ -101,9 +101,20 @@ Request body:
 }
 ```
 
+Every processed claim is saved to SQLite and gets a `claim_id` and a `status`:
+
+| Status | Meaning |
+|---|---|
+| `pending_documents` | Document validation failed; the workflow stopped early |
+| `pending_review` | The supervisor flagged it for a human adjuster |
+| `decided` | Decided automatically |
+| `reviewed` | A human adjuster has recorded a decision |
+
 Response:
 ```json
 {
+  "claim_id": "3f9c1e0a7b2d4c6e8f1a2b3c4d5e6f70",
+  "status": "decided",
   "claimant_name": "Priya Sharma",
   "claim_type": "auto",
   "claimed_amount": 8500.0,
@@ -124,8 +135,40 @@ Response:
 ### Health check
 - `GET /health` returns `{"status": "ok"}`.
 
-### Human review endpoint
-- `POST /claims/human-review` accepts `claim_id`, `decision`, and `reason` query parameters.
+### List claims
+- `GET /claims?status=pending_review&limit=20&offset=0`
+- Newest first. `status` is optional; `limit` is 1–100.
+
+### Get one claim
+- `GET /claims/{claim_id}` returns the full result, the original claim text and the review history. Unknown ids return `404`.
+
+### Human review
+- `POST /claims/{claim_id}/review`
+
+```json
+{
+  "reviewer": "adjuster-1",
+  "decision": "approved",
+  "payout_amount": 5000,
+  "note": "Repair invoice verified"
+}
+```
+
+Rules:
+- Only `pending_review` claims can be reviewed. Anything else returns `409`.
+- `decision` must be `approved`, `rejected` or `partial`.
+- A rejected claim must have a payout of `0`, and a payout can't exceed the claimed amount.
+
+Each review is stored as an audit event with the previous and new decision.
+
+## 🧪 Running Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+The tests stub out the LangGraph workflow and the LLM, so they need no API key or network and write to a temporary database.
 
 ## 📁 Project Structure
 ```text
@@ -146,8 +189,11 @@ insurance_claims_ai/
 │       ├── supervisor.py         # Applies risk routing thresholds
 │       └── decision.py           # Produces final claim decision
 ├── api/
-│   ├── routes.py                 # REST routes for claim processing
+│   ├── routes.py                 # REST routes for claim processing and review
 │   └── schemas.py                # Pydantic request and response models
+├── storage/
+│   └── claim_store.py            # SQLite store for claims and review events
+├── tests/                        # pytest suite (no LLM calls)
 └── utils/
     └── llm.py                    # Shared ChatOpenAI client configuration
 ```
@@ -157,6 +203,7 @@ insurance_claims_ai/
 | Variable | Required | Description |
 |---|---|---|
 | `OPENAI_API_KEY` | ✅ Yes | Your OpenAI API key from platform.openai.com |
+| `CLAIMS_DB_PATH` | No | SQLite file for stored claims (default `claims.db`) |
 
 All other settings live in `utils/llm.py`, including model, `max_tokens`, and `temperature`.
 
