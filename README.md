@@ -1,4 +1,4 @@
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue?logo=python)](https://www.python.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green?logo=fastapi)](https://fastapi.tiangolo.com/) [![LangGraph](https://img.shields.io/badge/LangGraph-0.1.19-purple)](https://github.com/langchain-ai/langgraph) [![LangChain](https://img.shields.io/badge/LangChain-0.2.6-orange)](https://github.com/langchain-ai/langchain) [![OpenAI GPT-3.5-turbo](https://img.shields.io/badge/OpenAI-GPT--3.5--turbo-412991?logo=openai)](https://platform.openai.com/) [![License MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
+[![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11--3.12-blue?logo=python)](https://www.python.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green?logo=fastapi)](https://fastapi.tiangolo.com/) [![LangGraph](https://img.shields.io/badge/LangGraph-0.1.19-purple)](https://github.com/langchain-ai/langgraph) [![LangChain](https://img.shields.io/badge/LangChain-0.2.6-orange)](https://github.com/langchain-ai/langchain) [![OpenAI GPT-3.5-turbo](https://img.shields.io/badge/OpenAI-GPT--3.5--turbo-412991?logo=openai)](https://platform.openai.com/) [![License MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 # 🏥 AI Insurance Claims Processor
 A multi-agent API that automates insurance claim decisions with fast, low-cost AI orchestration.
@@ -61,7 +61,7 @@ cd insurance-claims-ai
 
 Step 2 — Virtual environment
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv     # Python 3.11 or 3.12; pinned deps don't install on 3.13+
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 ```
 
@@ -97,7 +97,7 @@ Open [http://localhost:8000/docs](http://localhost:8000/docs).
 Request body:
 ```json
 {
-  "raw_claim": "My name is Priya Sharma. My car was damaged in a rear-end collision on 12 May 2026. Garage repair estimate is $8,500. I am claiming under my auto insurance policy."
+  "raw_claim": "My name is Test Claimant. My car was damaged in a rear-end collision on 12 May 2026. Garage repair estimate is $8,500. I am claiming under my auto insurance policy."
 }
 ```
 
@@ -115,7 +115,7 @@ Response:
 {
   "claim_id": "3f9c1e0a7b2d4c6e8f1a2b3c4d5e6f70",
   "status": "decided",
-  "claimant_name": "Priya Sharma",
+  "claimant_name": "Test Claimant",
   "claim_type": "auto",
   "claimed_amount": 8500.0,
   "docs_valid": true,
@@ -164,8 +164,8 @@ Each review is stored as an audit event with the previous and new decision.
 ## 🧪 Running Tests
 
 ```bash
-pip install -r requirements-dev.txt
-pytest -q
+./scripts/setup.sh            # creates .venv with Python 3.12 and installs dev deps
+.venv/bin/python -m pytest -q
 ```
 
 The tests stub out the LangGraph workflow and the LLM, so they need no API key or network and write to a temporary database.
